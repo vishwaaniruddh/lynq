@@ -19,6 +19,7 @@ mobile_app/android/local.properties
 scratch/
 tmp/
 temp/
+uploads/
 
 # Environment files
 .env
