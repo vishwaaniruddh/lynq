@@ -5,12 +5,14 @@ import {
   TextInput,
   FlatList,
   StyleSheet,
-  SafeAreaView,
   TouchableOpacity,
   ActivityIndicator,
   RefreshControl,
   Alert,
+  Platform,
+  StatusBar,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { engineerApi } from '../api/engineerApi';
 import { SiteCard } from '../components/SiteCard';
@@ -24,6 +26,8 @@ const STATUS_FILTERS = [
 ];
 
 export const SitesListScreen = ({ route, navigation }) => {
+  const insets = useSafeAreaInsets();
+  const topInset = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight || 28) : 0);
   const [search, setSearch] = useState('');
   const [selectedStatus, setSelectedStatus] = useState(route?.params?.status || 'all');
   const [feasibilityStatus, setFeasibilityStatus] = useState(route?.params?.feasibility_status || '');
@@ -215,7 +219,7 @@ export const SitesListScreen = ({ route, navigation }) => {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <View style={[styles.safeArea, { paddingTop: topInset }]}>
       {/* Top App Header */}
       <View style={styles.topAppHeader}>
         <View>
@@ -328,14 +332,14 @@ export const SitesListScreen = ({ route, navigation }) => {
           }
         />
       )}
-    </SafeAreaView>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: '#ffffff',
   },
   topAppHeader: {
     flexDirection: 'row',

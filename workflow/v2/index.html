@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f7fb">
+  <title>Bank Site Workflow | Proposed V2</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17283f;
+      --muted: #64748b;
+      --line: #dbe4ee;
+      --navy: #16345b;
+      --blue: #2873c8;
+      --pale-blue: #edf5ff;
+      --green: #13845b;
+      --pale-green: #eaf8f1;
+      --amber: #a96608;
+      --pale-amber: #fff6e6;
+      --red: #b43e4d;
+      --pale-red: #fff0f1;
+      --surface: #fff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #f4f7fb;
+      color: var(--ink);
+      font: 15px/1.55 "Segoe UI", Arial, sans-serif;
+    }
+    .page { width: min(1180px, calc(100% - 36px)); margin: 34px auto 60px; }
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 36px 40px;
+      border-radius: 22px;
+      color: white;
+      background: linear-gradient(120deg, #132d4e 0%, #1d4c7b 66%, #2674a0 100%);
+      box-shadow: 0 18px 45px #18375620;
+    }
+    .hero:after {
+      content: ""; position: absolute; width: 310px; height: 310px; right: -65px; top: -170px;
+      border: 1px solid #ffffff25; border-radius: 50%; box-shadow: 0 0 0 34px #ffffff0c, 0 0 0 70px #ffffff08;
+    }
+    .eyebrow { margin: 0 0 8px; color: #b9d8f6; font-size: 12px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    h1 { max-width: 760px; margin: 0; font-size: clamp(29px, 5vw, 43px); line-height: 1.12; letter-spacing: -.035em; }
+    .hero p { max-width: 760px; margin: 15px 0 0; color: #e0edf9; font-size: 16px; }
+    .hero-badge { display: inline-flex; margin-top: 22px; padding: 7px 12px; border: 1px solid #ffffff45; border-radius: 999px; color: white; font-size: 12px; font-weight: 700; letter-spacing: .02em; }
+    .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 18px 0 34px; }
+    .summary-card { min-height: 108px; padding: 17px 19px; border: 1px solid var(--line); border-radius: 15px; background: var(--surface); }
+    .summary-card strong { display: block; margin-bottom: 4px; color: var(--navy); font-size: 14px; }
+    .summary-card span { color: var(--muted); font-size: 13px; }
+    .section { margin-top: 34px; }
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 18px; margin-bottom: 14px; }
+    .section-heading h2 { margin: 0; color: var(--navy); font-size: 23px; letter-spacing: -.02em; }
+    .section-heading p { max-width: 620px; margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+    .section-number { display: grid; flex: 0 0 34px; width: 34px; height: 34px; place-items: center; border-radius: 10px; color: #fff; background: var(--blue); font-weight: 800; }
+    .section-title { display: flex; align-items: center; gap: 11px; }
+    .diagram-card { overflow: hidden; border: 1px solid var(--line); border-radius: 17px; background: var(--surface); box-shadow: 0 8px 26px #1e3a5a09; }
+    .diagram-scroll { overflow-x: auto; padding: 12px; }
+    .erd { display: block; width: 100%; min-width: 950px; height: auto; }
+    .erd .entity { fill: #fff; stroke: #b7c8da; stroke-width: 1.4; }
+    .erd .entity-head { fill: #17385f; }
+    .erd .entity-head-blue { fill: #2873c8; }
+    .erd .entity-head-green { fill: #16845b; }
+    .erd .entity-head-gray { fill: #64748b; }
+    .erd .head-text { fill: #fff; font-size: 14px; font-weight: 700; }
+    .erd .field-text { fill: #34465e; font-size: 12px; }
+    .erd .field-key { fill: #2873c8; font-weight: 800; }
+    .erd .relation { fill: none; stroke: #7890aa; stroke-width: 1.7; }
+    .erd .relation-dash { fill: none; stroke: #8da2b8; stroke-width: 1.6; stroke-dasharray: 6 5; }
+    .erd .cardinality { fill: #244464; font-size: 11px; font-weight: 800; }
+    .erd .rel-label { fill: #63758a; font-size: 11px; }
+    .erd .link-dot { fill: #fff; stroke: #7890aa; stroke-width: 1.5; }
+    .legend { display: flex; flex-wrap: wrap; gap: 10px 18px; padding: 13px 20px 17px; border-top: 1px solid #edf1f6; color: var(--muted); font-size: 12px; }
+    .legend span { display: inline-flex; align-items: center; gap: 7px; }
+    .swatch { width: 10px; height: 10px; border-radius: 3px; background: var(--blue); }
+    .swatch.existing { background: #718198; }
+    .flow-wrap { padding: 24px; }
+    .start-node { width: min(520px, 100%); margin: 0 auto 17px; padding: 14px 20px; border: 1px solid #aac8e8; border-radius: 13px; color: var(--navy); background: var(--pale-blue); text-align: center; font-weight: 800; }
+    .down-arrow { height: 22px; color: #8da2b8; text-align: center; font-size: 22px; line-height: 20px; }
+    .decision { width: min(480px, 100%); margin: 0 auto; padding: 12px 18px; border: 1px solid #e5bf7b; border-radius: 13px; color: #77500e; background: var(--pale-amber); text-align: center; font-weight: 800; }
+    .branch-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; max-width: 880px; margin: 17px auto 8px; }
+    .branch { padding: 17px 19px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+    .branch.yes { border-color: #b4d9c9; background: #f5fcf8; }
+    .branch.no { border-color: #cbdcf0; background: #f7faff; }
+    .branch-label { display: inline-flex; margin-bottom: 8px; padding: 3px 9px; border-radius: 999px; color: var(--green); background: var(--pale-green); font-size: 11px; font-weight: 800; text-transform: uppercase; }
+    .branch.no .branch-label { color: var(--blue); background: var(--pale-blue); }
+    .branch strong { display: block; color: var(--navy); }
+    .branch p { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
+    .merge { width: min(620px, 100%); margin: 10px auto 0; padding: 12px 18px; border: 1px solid #a8d4bf; border-radius: 12px; color: #126b4a; background: var(--pale-green); text-align: center; font-weight: 800; }
+    .steps { display: grid; gap: 13px; max-width: 980px; margin: 22px auto 0; }
+    .step-row { display: grid; grid-template-columns: 50px minmax(210px, 1.1fr) 30px minmax(145px, .8fr) 30px minmax(190px, 1fr); align-items: center; gap: 10px; padding: 15px; border: 1px solid var(--line); border-radius: 15px; background: #fff; }
+    .step-num { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 12px; color: white; background: var(--navy); font-size: 15px; font-weight: 800; }
+    .task strong, .approval strong { display: block; color: var(--navy); font-size: 14px; }
+    .task span, .approval span { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; }
+    .pill { display: inline-flex !important; width: fit-content; margin-top: 7px !important; padding: 3px 8px; border-radius: 999px; color: #285b91 !important; background: var(--pale-blue); font-size: 10px !important; font-weight: 800; }
+    .arrow { color: #8da2b8; text-align: center; font-size: 21px; font-weight: 700; }
+    .submit-box { padding: 11px 10px; border: 1px solid #c8d9ec; border-radius: 11px; color: #275d95; background: #f3f8ff; text-align: center; font-size: 12px; font-weight: 800; }
+    .approval { padding: 11px 13px; border: 1px solid #c4dfd1; border-radius: 11px; background: #f3fbf6; }
+    .approval strong { color: #126b4a; }
+    .return-note { grid-column: 2 / -1; margin: -2px 0 0; padding: 8px 11px; border-left: 3px solid #df8791; border-radius: 0 8px 8px 0; color: #87424a; background: var(--pale-red); font-size: 12px; }
+    .return-note b { color: #9e3441; }
+    .completion { width: min(520px, 100%); margin: 17px auto 0; padding: 13px; border: 1px solid #9fd3b9; border-radius: 12px; color: #126b4a; background: var(--pale-green); text-align: center; font-weight: 800; }
+    .footnote { margin: 18px 0 0; padding: 14px 17px; border: 1px solid #e4d7b7; border-radius: 12px; color: #6b592e; background: #fffbf2; font-size: 12px; }
+    .footnote strong { color: #5b481c; }
+    .audit-title { margin: 2px 0 6px; color: var(--navy); font-size: 19px; }
+    .audit-intro { margin: 0 0 15px; color: var(--muted); font-size: 13px; }
+    .audit-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 15px; }
+    .audit-stat { padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: #fbfdff; }
+    .audit-stat b { display: block; color: var(--navy); font-size: 20px; line-height: 1.15; }
+    .audit-stat span { display: block; margin-top: 5px; color: var(--muted); font-size: 11px; }
+    .audit-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 13px; }
+    .audit-table { width: 100%; min-width: 900px; border-collapse: collapse; font-size: 12px; }
+    .audit-table th { padding: 11px 12px; color: #fff; background: #24486e; text-align: left; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; }
+    .audit-table td { padding: 12px; border-top: 1px solid #e8eef5; color: #40536a; vertical-align: top; }
+    .audit-table tr:nth-child(even) td { background: #f9fbfd; }
+    .audit-table td:first-child { width: 155px; color: var(--navy); font-weight: 800; }
+    .audit-table td:nth-child(2) { width: 250px; }
+    .audit-table td:nth-child(3) { width: 330px; }
+    .status-tag { display: inline-block; margin: 2px 3px 2px 0; padding: 3px 7px; border-radius: 999px; font-size: 10px; font-weight: 800; white-space: nowrap; }
+    .tag-sent { color: #245d95; background: #eaf3ff; }
+    .tag-request { color: #8a5a0a; background: #fff3d9; }
+    .tag-unknown { color: #59697d; background: #edf1f5; }
+    .tag-approved { color: #126b4a; background: #e6f6ee; }
+    .approval-audit { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+    .approval-audit > div { padding: 14px 16px; border-radius: 12px; }
+    .approval-none { border: 1px solid #ecc5c9; color: #783b43; background: #fff5f5; }
+    .approval-scope { border: 1px solid #cddbea; color: #435971; background: #f5f9fd; }
+    .approval-audit strong { display: block; margin-bottom: 4px; font-size: 13px; }
+    .approval-audit p { margin: 0; font-size: 12px; }
+    .next-flow-label { margin: 28px 0 12px; padding-top: 18px; border-top: 1px solid #e5ebf2; color: var(--navy); font-size: 19px; }
+    .stage-list { display: grid; gap: 9px; max-width: 990px; margin: 22px auto 0; }
+    .stage-card { overflow: hidden; border: 1px solid #d7e1ec; border-radius: 15px; background: #fff; box-shadow: 0 4px 12px #1e3a5a08; }
+    .stage-main { display: grid; grid-template-columns: 48px minmax(180px, .8fr) minmax(280px, 1.5fr); align-items: center; gap: 13px; padding: 15px 17px; }
+    .stage-badge { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 12px; color: white; background: var(--navy); font-weight: 800; }
+    .stage-name strong { display: block; color: var(--navy); font-size: 14px; }
+    .stage-name span { color: var(--muted); font-size: 11px; }
+    .stage-detail { color: #52657b; font-size: 12px; }
+    .stage-detail b { color: #344a62; }
+    .stage-evidence { padding: 10px 17px; border-top: 1px solid #edf1f6; color: #53667c; background: #f9fbfd; font-size: 11px; }
+    .stage-evidence b { color: var(--navy); }
+    .gate-track { display: grid; grid-template-columns: 1fr 26px 1fr 26px 1.15fr; align-items: center; gap: 8px; padding: 0 17px 13px; }
+    .gate-box { min-height: 48px; display: grid; align-content: center; padding: 7px 10px; border: 1px solid #ccdae8; border-radius: 10px; color: #3d5875; background: #f5f9fd; text-align: center; font-size: 11px; }
+    .gate-box b { color: var(--navy); font-size: 11px; }
+    .gate-box.manager { border-color: #b9d9ca; background: #f2faf5; }
+    .gate-box.manager b { color: #126b4a; }
+    .gate-arrow { color: #879bb0; text-align: center; font-size: 18px; }
+    .gate-return { margin: 0 17px 13px; padding: 7px 10px; border-left: 3px solid #dc8d96; border-radius: 0 8px 8px 0; color: #83434b; background: #fff4f4; font-size: 11px; }
+    .stage-down { height: 20px; color: #8da2b8; text-align: center; font-size: 18px; line-height: 18px; }
+    .flow-branch-note { max-width: 990px; margin: 10px auto 0; color: var(--muted); text-align: center; font-size: 12px; }
+    .mermaid-wrap { overflow-x: auto; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: #fbfdff; }
+    .mermaid { min-width: 900px; margin: 0 auto; text-align: center; }
+    .mermaid svg { max-width: 100%; height: auto; }
+    footer { margin-top: 25px; color: #8290a2; text-align: center; font-size: 11px; }
+    @media (max-width: 760px) {
+      .page { width: min(100% - 22px, 1180px); margin-top: 11px; }
+      .hero { padding: 27px 23px; border-radius: 17px; }
+      .summary-grid { grid-template-columns: 1fr; gap: 9px; margin-bottom: 27px; }
+      .summary-card { min-height: auto; }
+      .section-heading { align-items: start; }
+      .section-heading h2 { font-size: 20px; }
+      .flow-wrap { padding: 16px 12px; }
+      .branch-grid { grid-template-columns: 1fr; gap: 9px; }
+      .audit-summary { grid-template-columns: 1fr; }
+      .approval-audit { grid-template-columns: 1fr; }
+      .stage-main { grid-template-columns: 38px 1fr; gap: 8px 10px; padding: 13px; }
+      .stage-detail { grid-column: 2; }
+      .stage-evidence { padding: 10px 13px; }
+      .gate-track { grid-template-columns: 1fr; padding: 0 13px 10px; }
+      .gate-arrow { transform: rotate(90deg); }
+      .gate-return { margin: 0 13px 12px; }
+      .step-row { grid-template-columns: 39px 1fr; gap: 9px; padding: 13px; }
+      .step-num { width: 34px; height: 34px; }
+      .step-row > .arrow { display: none; }
+      .submit-box, .approval { grid-column: 2; }
+      .return-note { grid-column: 2; }
+    }
+    @media print {
+      body { background: white; }
+      .page { width: 100%; margin: 0; }
+      .hero, .diagram-card, .summary-card { box-shadow: none; break-inside: avoid; }
+      .section { break-inside: avoid; }
+      .diagram-scroll { overflow: visible; }
+      .erd { min-width: 0; }
+      .mermaid { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <p class="eyebrow">Client workflow concept · Version 2</p>
+      <h1>Bank Site Feasibility &amp; Installation</h1>
+      <p>One controlled step at a time. The field technician submits evidence, the approval manager reviews it, and the next step opens only after approval.</p>
+      <span class="hero-badge">PROPOSED WORKFLOW — FOR CLIENT DISCUSSION</span>
+    </header>
+
+    <section class="summary-grid" aria-label="Workflow summary">
+      <div class="summary-card"><strong>Field technician</strong><span>Tech Cyberspace Grv completes the site steps and uploads the requested evidence.</span></div>
+      <div class="summary-card"><strong>Approval manager</strong><span>Anisha Bhapkar reviews each submitted step and approves it or requests changes.</span></div>
+      <div class="summary-card"><strong>Optional feasibility</strong><span>Feasibility can be enabled for a site or explicitly skipped before installation begins.</span></div>
+    </section>
+
+    <section class="section" aria-labelledby="erd-title">
+      <div class="section-heading">
+        <div class="section-title"><span class="section-number">01</span><div><h2 id="erd-title">Data relationship diagram</h2><p>Workflow records coordinate the steps while existing site, feasibility, and installation records remain available.</p></div></div>
+      </div>
+      <div class="diagram-card">
+        <div class="diagram-scroll">
+          <svg class="erd" viewBox="0 0 1240 750" role="img" aria-labelledby="erd-svg-title erd-svg-desc">
+            <title id="erd-svg-title">Proposed workflow entity relationship diagram</title>
+            <desc id="erd-svg-desc">Sites have workflows. Templates define ordered steps. Each workflow step has a status, reviewers and evidence, and can link to existing feasibility and installation records.</desc>
+            <defs>
+              <marker id="erd-arrow" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="#7890aa"/></marker>
+            </defs>
+            <!-- Relationships are behind the entity cards. -->
+            <path class="relation" d="M280 100 H350" marker-start="url(#erd-arrow)" marker-end="url(#erd-arrow)"/>
+            <text class="cardinality" x="288" y="90">1</text><text class="cardinality" x="335" y="90">many</text><text class="rel-label" x="286" y="121">defines</text>
+            <path class="relation" d="M155 180 V270 H390 V300" marker-start="url(#erd-arrow)" marker-end="url(#erd-arrow)"/>
+            <text class="rel-label" x="164" y="250">selected for</text>
+            <path class="relation" d="M155 300 V255 H480 V205" marker-start="url(#erd-arrow)" marker-end="url(#erd-arrow)"/>
+            <text class="rel-label" x="286" y="248">site uses template</text>
+            <path class="relation" d="M300 365 H350" marker-start="url(#erd-arrow)" marker-end="url(#erd-arrow)"/>
+            <text class="cardinality" x="307" y="355">1</text><text class="cardinality" x="336" y="355">many</text><text class="rel-label" x="306" y="385">contains</text>
+            <path class="relation" d="M600 125 H680 V345 H720" marker-start="url(#erd-arrow)" marker-end="url(#erd-arrow)"/>
+            <text class="rel-label" x="686" y="245" transform="rotate(90 686 245)">step definition</text>
+            <path class="relation" d="M970 145 V245 H870 V300" marker-start="url(#erd-arrow)" marker-end="url(#erd-arrow)"/>
+            <text class="rel-label" x="916" y="238">submits / reviews</text>
+            <path class="relation" d="M1040 410 H1020" marker-start="url(#erd-arrow)" marker-end="url(#erd-arrow)"/>
+            <text class="cardinality" x="1029" y="400">1</text><text class="cardinality" x="1000" y="400">many</text>
+            <path class="relation" d="M155 430 V500 H490 V570" marker-start="url(#erd-arrow)" marker-end="url(#erd-arrow)"/>
+            <text class="rel-label" x="286" y="493">existing survey</text>
+            <path class="relation" d="M155 430 V690 H720" marker-start="url(#erd-arrow)" marker-end="url(#erd-arrow)"/>
+            <text class="rel-label" x="300" y="682">existing installation</text>
+            <path class="relation-dash" d="M620 625 H720" marker-start="url(#erd-arrow)" marker-end="url(#erd-arrow)"/>
+            <text class="rel-label" x="626" y="613">may reference</text>
+            <path class="relation-dash" d="M620 600 H680 V460 H720" marker-start="url(#erd-arrow)" marker-end="url(#erd-arrow)"/>
+            <text class="rel-label" x="660" y="500" transform="rotate(-90 660 500)">step can link to survey</text>
+            <path class="relation-dash" d="M870 570 V545 H920 V540" marker-start="url(#erd-arrow)" marker-end="url(#erd-arrow)"/>
+            <text class="rel-label" x="928" y="562">step can link to installation</text>
+
+            <g transform="translate(30 35)"><rect class="entity" width="250" height="145" rx="9"/><path class="entity-head" d="M9 0 H241 Q250 0 250 9 V34 H0 V9 Q0 0 9 0"/><text class="head-text" x="13" y="23">WORKFLOW_TEMPLATES</text><text class="field-text" x="13" y="56"><tspan class="field-key">PK</tspan><tspan>  id</tspan></text><text class="field-text" x="13" y="78">name</text><text class="field-text" x="13" y="100">feasibility_enabled_by_default</text><text class="field-text" x="13" y="125" fill="#718198">Reusable workflow choice</text></g>
+            <g transform="translate(350 35)"><rect class="entity" width="250" height="170" rx="9"/><path class="entity-head entity-head-blue" d="M9 0 H241 Q250 0 250 9 V34 H0 V9 Q0 0 9 0"/><text class="head-text" x="13" y="23">TEMPLATE_STEPS</text><text class="field-text" x="13" y="56"><tspan class="field-key">PK</tspan><tspan>  id</tspan></text><text class="field-text" x="13" y="78"><tspan class="field-key">FK</tspan><tspan>  template_id</tspan></text><text class="field-text" x="13" y="100">sequence_no · code · title</text><text class="field-text" x="13" y="122">module · optional</text><text class="field-text" x="13" y="146" fill="#718198">Ordered stage definitions</text></g>
+            <g transform="translate(965 35)"><rect class="entity" width="245" height="145" rx="9"/><path class="entity-head entity-head-gray" d="M9 0 H236 Q245 0 245 9 V34 H0 V9 Q0 0 9 0"/><text class="head-text" x="13" y="23">USERS</text><text class="field-text" x="13" y="56"><tspan class="field-key">PK</tspan><tspan>  id</tspan></text><text class="field-text" x="13" y="78">name · role</text><text class="field-text" x="13" y="105">Tech Cyberspace Grv</text><text class="field-text" x="13" y="127">Anisha Bhapkar</text></g>
+            <g transform="translate(30 300)"><rect class="entity" width="250" height="130" rx="9"/><path class="entity-head entity-head-gray" d="M9 0 H241 Q250 0 250 9 V34 H0 V9 Q0 0 9 0"/><text class="head-text" x="13" y="23">SITES · EXISTING</text><text class="field-text" x="13" y="58"><tspan class="field-key">PK</tspan><tspan>  id</tspan></text><text class="field-text" x="13" y="81">bank · branch · address</text><text class="field-text" x="13" y="105">manager · contact details</text></g>
+            <g transform="translate(350 300)"><rect class="entity" width="270" height="160" rx="9"/><path class="entity-head entity-head-blue" d="M9 0 H261 Q270 0 270 9 V34 H0 V9 Q0 0 9 0"/><text class="head-text" x="13" y="23">SITE_WORKFLOWS</text><text class="field-text" x="13" y="57"><tspan class="field-key">PK</tspan><tspan>  id</tspan></text><text class="field-text" x="13" y="79"><tspan class="field-key">FK</tspan><tspan>  site_id · template_id</tspan></text><text class="field-text" x="13" y="101">status · created_by</text><text class="field-text" x="13" y="125">created_at</text><text class="field-text" x="13" y="146" fill="#718198">One workflow run per site job</text></g>
+            <g transform="translate(720 300)"><rect class="entity" width="320" height="240" rx="9"/><path class="entity-head entity-head-blue" d="M9 0 H311 Q320 0 320 9 V34 H0 V9 Q0 0 9 0"/><text class="head-text" x="13" y="23">WORKFLOW_STEP_INSTANCES</text><text class="field-text" x="13" y="57"><tspan class="field-key">PK</tspan><tspan>  id</tspan></text><text class="field-text" x="13" y="79"><tspan class="field-key">FK</tspan><tspan>  workflow_id · template_step_id</tspan></text><text class="field-text" x="13" y="101">status · sequence_no</text><text class="field-text" x="13" y="123"><tspan class="field-key">FK</tspan><tspan>  feasibility_check_id (optional)</tspan></text><text class="field-text" x="13" y="145"><tspan class="field-key">FK</tspan><tspan>  installation_id (optional)</tspan></text><text class="field-text" x="13" y="167">submitted_by · reviewed_by</text><text class="field-text" x="13" y="189">submitted_at · reviewed_at</text><text class="field-text" x="13" y="211">review_note</text><text class="field-text" x="13" y="230" fill="#718198">Locked until previous step approved</text></g>
+            <g transform="translate(1040 340)"><rect class="entity" width="180" height="150" rx="9"/><path class="entity-head entity-head-green" d="M9 0 H171 Q180 0 180 9 V34 H0 V9 Q0 0 9 0"/><text class="head-text" x="11" y="23" font-size="12">STEP_EVIDENCE</text><text class="field-text" x="12" y="57"><tspan class="field-key">PK</tspan><tspan>  id</tspan></text><text class="field-text" x="12" y="79"><tspan class="field-key">FK</tspan><tspan>  step_id</tspan></text><text class="field-text" x="12" y="101">evidence_type</text><text class="field-text" x="12" y="123">file_path · uploaded_by</text><text class="field-text" x="12" y="143">uploaded_at</text></g>
+            <g transform="translate(350 570)"><rect class="entity" width="270" height="130" rx="9"/><path class="entity-head entity-head-gray" d="M9 0 H261 Q270 0 270 9 V34 H0 V9 Q0 0 9 0"/><text class="head-text" x="13" y="23">FEASIBILITY_CHECKS · EXISTING</text><text class="field-text" x="13" y="58"><tspan class="field-key">PK</tspan><tspan>  id</tspan></text><text class="field-text" x="13" y="80"><tspan class="field-key">FK</tspan><tspan>  site_id / assignment_id</tspan></text><text class="field-text" x="13" y="104">approval_status · survey fields</text></g>
+            <g transform="translate(720 570)"><rect class="entity" width="300" height="145" rx="9"/><path class="entity-head entity-head-gray" d="M9 0 H291 Q300 0 300 9 V34 H0 V9 Q0 0 9 0"/><text class="head-text" x="13" y="23">INSTALLATIONS · EXISTING</text><text class="field-text" x="13" y="58"><tspan class="field-key">PK</tspan><tspan>  id</tspan></text><text class="field-text" x="13" y="80"><tspan class="field-key">FK</tspan><tspan>  site_id · feasibility_id</tspan></text><text class="field-text" x="13" y="102">status · router / antenna fields</text><text class="field-text" x="13" y="124">network · system evidence</text></g>
+          </svg>
+        </div>
+        <div class="legend"><span><i class="swatch"></i> Proposed workflow records</span><span><i class="swatch existing"></i> Existing Lynq records retained</span><span>Solid line: core relationship</span><span>Dashed line: optional record link</span></div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="flow-title">
+      <div class="section-heading">
+        <div class="section-title"><span class="section-number">02</span><div><h2 id="flow-title">WhatsApp evidence &amp; approval flow</h2><p>First, what the chat records. Then, the step-by-step approval sequence to demonstrate for the proposed workflow.</p></div></div>
+      </div>
+      <div class="diagram-card"><div class="flow-wrap">
+        <h3 class="audit-title">A. What the WhatsApp export records</h3>
+        <p class="audit-intro">Role mapping from you: Tech Cyberspace Grv is the field technician; Anisha Bhapkar is the approval manager. The WhatsApp text replaces media with “image omitted” or “video omitted.” The shared Drive ZIP preview lists 43 timestamped files, but Google sign-in is required to inspect their contents; this page maps files by timing and does not claim what unseen media depicts.</p>
+        <div class="audit-summary">
+          <div class="audit-stat"><b>40 media messages</b><span>Tech Cyberspace Grv: 38 image placeholders and 2 video placeholders across 21 and 30 November.</span></div>
+          <div class="audit-stat"><b>1 resubmit request</b><span>Bank manager name, phone number and any remarks were requested; a form resubmission is not confirmed in the visible text.</span></div>
+          <div class="audit-stat"><b>0 approvals recorded</b><span>No explicit approve/reject message appears in the supplied text export.</span></div>
+        </div>
+        <div class="audit-table-wrap">
+          <table class="audit-table">
+            <thead><tr><th>Time / checklist item</th><th>What Anisha requested or instructed</th><th>What Tech Cyberspace Grv sent / status in export</th></tr></thead>
+            <tbody>
+              <tr><td>21 Nov · 11:46–11:50<br>Branch exterior</td><td>11:46 — asks for an outside photo of the branch.</td><td>11:48 — image file; 11:49 — video file. <span class="status-tag tag-sent">Media sent after request</span><br>The timestamps align with the request, but the text export does not describe the files; the video came before the later router-to-PC video request.</td></tr>
+              <tr><td>21 Nov · 11:52–11:57<br>GNet / 4G signal</td><td>11:52 — asks for a GNet photo and says to set the phone to 4G.</td><td>11:54–11:56 — five images sent after the request. <span class="status-tag tag-sent">5 images sent</span></td></tr>
+              <tr><td>21 Nov · 12:03–2:18<br>Router route, antenna &amp; GPS</td><td>12:03 — asks the technician to find a window near the old router, route the wire through it or drill if needed, keep the antenna outside, and check GPS.</td><td>12:21–12:23 — four images, followed by 13 more images from 12:53–2:18. <span class="status-tag tag-sent">17 images sent</span><br>Drive filenames/timestamps are available, but the chat does not caption each image.</td></tr>
+              <tr><td>21 Nov · 2:22–3:13<br>Identifier, IR copies &amp; router serial</td><td>2:25 — asks for IR copies. 2:27 — asks for router serial number. Anisha posts the identifier <b>2121R502607230037</b> at 2:22; its meaning is not stated in the text.</td><td>2:39 — “N ki” plus an image; 2:57–3:13 — seven more images. <span class="status-tag tag-sent">8 images sent after requests</span></td></tr>
+              <tr><td>21 Nov · 3:15–3:20<br>Form correction</td><td>3:15–3:16 — asks to add bank manager name and phone number, add any relevant remark, then submit the form again.</td><td>3:17–3:20 — six images sent in the group. <span class="status-tag tag-sent">6 images sent</span> The chat does not confirm a Lynq form resubmission.</td></tr>
+              <tr><td>21 Nov · 3:20–3:24<br>Router → PCs → bank app</td><td>3:20 — explicitly asks for a video showing the router to PCs and the application working.</td><td>3:23 — one video file sent shortly after the request. <span class="status-tag tag-sent">Video sent after request</span> The chat text does not describe its contents.</td></tr>
+              <tr><td>30 Nov · 11:42–12:05<br>Document receipt</td><td>11:42 — Anisha says the receipt for documents posted by the technician has not yet been sent to the group.</td><td>12:05 — one image file sent after the request. <span class="status-tag tag-sent">Image sent</span> The chat does not label the file as a receipt.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="approval-audit">
+          <div class="approval-none"><strong>Approval result visible in this export: none</strong><p>Anisha gives instructions and requests evidence, but the text does not record an explicit approval or rejection of any step. We should not mark a step approved based only on images being sent.</p></div>
+          <div class="approval-scope"><strong>Chat submission is not the same as form submission</strong><p>Media was sent to WhatsApp. The chat requests that the form be corrected and submitted again, but does not confirm a Lynq form submission, reviewer action, or workflow status change.</p></div>
+        </div>
+
+        <h3 class="next-flow-label">B. Mermaid approval flow · one step at a time</h3>
+        <p class="audit-intro">Feasibility is optional per site. If enabled, it must be approved before Step 1 opens; if skipped, record the reason. At every review gate, changes return to the same step and approval unlocks the next.</p>
+        <div class="mermaid-wrap"><pre class="mermaid">
+flowchart TD
+    CREATE["Create site workflow&lt;br/&gt;Assign Tech Cyberspace Grv"] --> FEAS{"Feasibility required?"}
+    FEAS -->|Yes| FILLF["Tech completes feasibility&lt;br/&gt;Router placement and antenna evidence"]
+    FILLF --> SUBF["Submit feasibility for approval"]
+    SUBF --> REVIEWF{"Anisha Bhapkar approves?"}
+    REVIEWF -->|Needs changes| FILLF
+    REVIEWF -->|Approved| S1["Step 1 opens: Bank Site Details"]
+    FEAS -->|No| SKIP["Record feasibility skipped&lt;br/&gt;Save reason"]
+    SKIP --> S1
+    S1 --> SUB1["Tech submits Step 1"] --> REVIEW1{"Anisha approves Step 1?"}
+    REVIEW1 -->|Needs changes| S1
+    REVIEW1 -->|Approved: unlock Step 2| S2["Step 2: Location and Infrastructure"]
+    S2 --> SUB2["Tech submits Step 2"] --> REVIEW2{"Anisha approves Step 2?"}
+    REVIEW2 -->|Needs changes| S2
+    REVIEW2 -->|Approved: unlock Step 3| S3["Step 3: Network and Signal"]
+    S3 --> SUB3["Tech submits Step 3"] --> REVIEW3{"Anisha approves Step 3?"}
+    REVIEW3 -->|Needs changes| S3
+    REVIEW3 -->|Approved: unlock Step 4| S4["Step 4: Installation and System Evidence"]
+    S4 --> SUB4["Tech submits final step"] --> REVIEW4{"Anisha approves final step?"}
+    REVIEW4 -->|Needs changes| S4
+    REVIEW4 -->|Approved| DONE["Workflow complete"]
+    classDef start fill:#e5f2ff,stroke:#82add5,color:#17385f,stroke-width:2px
+    classDef work fill:#edf5ff,stroke:#93b9df,color:#17385f
+    classDef review fill:#fff6e6,stroke:#e5bf7b,color:#77500e
+    classDef approved fill:#eaf8f1,stroke:#8ac8aa,color:#126b4a
+    classDef skipped fill:#f1f5f9,stroke:#b9c7d6,color:#43566d
+    class CREATE start
+    class FILLF,S1,S2,S3,S4 work
+    class SUBF,SUB1,SUB2,SUB3,SUB4 work
+    class FEAS,REVIEWF,REVIEW1,REVIEW2,REVIEW3,REVIEW4 review
+    class DONE approved
+    class SKIP skipped
+        </pre></div>
+        <div class="merge">Needs changes → return to same step · Approved → unlock next step</div>
+
+        <div class="stage-list">
+          <article class="stage-card">
+            <div class="stage-main"><span class="stage-badge">1</span><div class="stage-name"><strong>Bank Site Details</strong><span>Excel stage 1 · technician entry</span></div><div class="stage-detail"><b>Enter:</b> XTPL ID, bank name, site/branch ID, branch name and full address, bank manager name and contact number. Add remarks where needed.</div></div>
+            <div class="stage-evidence"><b>WhatsApp for this site:</b> branch photo requested at 11:46; an image followed at 11:48. At 3:15 Anisha requested manager contact/remarks and form resubmission; six images followed, but the export does not confirm the form was resubmitted. <span class="status-tag tag-unknown">Not approved in chat</span></div>
+            <div class="gate-track"><div class="gate-box"><b>Tech submits Step 1</b>Details and evidence are saved</div><div class="gate-arrow">→</div><div class="gate-box manager"><b>Anisha reviews</b>Approve or request changes</div><div class="gate-arrow">→</div><div class="gate-box"><b>Approved: unlock Step 2</b>Changes: return Step 1 to Tech</div></div>
+            <div class="gate-return"><b>Approval loop:</b> if changes are requested, Tech edits the same step and resubmits it. Later steps remain locked.</div>
+          </article>
+          <div class="stage-down">↓</div>
+          <article class="stage-card">
+            <div class="stage-main"><span class="stage-badge">2</span><div class="stage-name"><strong>Installation Location &amp; Infrastructure</strong><span>Excel stage 2 · technician entry</span></div><div class="stage-detail"><b>Record:</b> power socket condition and availability, nearby shop/person contact if relevant, LAN port and UPS availability. Attach the required UPS photo.</div></div>
+            <div class="stage-evidence"><b>WhatsApp for this site:</b> Anisha gave router cable-routing instructions at 12:03. Photos were sent later, but the Drive preview requires sign-in to inspect them, so socket, LAN, UPS, and nearby-contact evidence cannot yet be matched to individual files. <span class="status-tag tag-unknown">File contents not inspected</span></div>
+            <div class="gate-track"><div class="gate-box"><b>Tech submits Step 2</b>Infrastructure details and photo</div><div class="gate-arrow">→</div><div class="gate-box manager"><b>Anisha reviews</b>Approve or request changes</div><div class="gate-arrow">→</div><div class="gate-box"><b>Approved: unlock Step 3</b>Changes: return Step 2 to Tech</div></div>
+            <div class="gate-return"><b>Approval loop:</b> a returned Step 2 can be corrected and resubmitted; Step 3 stays locked until approval.</div>
+          </article>
+          <div class="stage-down">↓</div>
+          <article class="stage-card">
+            <div class="stage-main"><span class="stage-badge">3</span><div class="stage-name"><strong>Network &amp; Signal Verification</strong><span>Excel stage 3 · technician entry</span></div><div class="stage-detail"><b>Capture:</b> GNet result with phone on 4G, GPS availability and location. If feasibility was skipped, add router-placement and antenna-mounting photos here; otherwise reuse the approved feasibility evidence.</div></div>
+            <div class="stage-evidence"><b>WhatsApp for this site:</b> GNet/4G requested at 11:52; five timestamped image files followed at 11:54–11:56. GPS/antenna instructions came at 12:03 and later photos followed; their contents need Drive sign-in to inspect. <span class="status-tag tag-sent">5 images after GNet request</span> <span class="status-tag tag-unknown">Not approved in chat</span></div>
+            <div class="gate-track"><div class="gate-box"><b>Tech submits Step 3</b>GNet, GPS and required photos</div><div class="gate-arrow">→</div><div class="gate-box manager"><b>Anisha reviews</b>Approve or request changes</div><div class="gate-arrow">→</div><div class="gate-box"><b>Approved: unlock Step 4</b>Changes: return Step 3 to Tech</div></div>
+            <div class="gate-return"><b>Approval loop:</b> if GNet/GPS evidence is unclear or incomplete, Anisha requests changes on this step only.</div>
+          </article>
+          <div class="stage-down">↓</div>
+          <article class="stage-card">
+            <div class="stage-main"><span class="stage-badge">4</span><div class="stage-name"><strong>Installation &amp; System Evidence · Final</strong><span>Excel stage 4 · technician entry</span></div><div class="stage-detail"><b>Confirm:</b> router and antenna installed, router power/connectivity, network/IP per system, bank application working, and PC/system count. Attach one UPS photo, three IR photos, and working proof per PC where applicable.</div></div>
+            <div class="stage-evidence"><b>WhatsApp for this site:</b> router serial and IR copies were requested; eight timestamped images followed. Anisha requested a router-to-PC bank-app video at 3:20 and a video file followed at 3:23. On 30 Nov she requested a document receipt and an image followed; inspect the Drive media after sign-in to confirm which requirements the files satisfy. <span class="status-tag tag-sent">Video sent after request</span> <span class="status-tag tag-unknown">Approval not recorded</span></div>
+            <div class="gate-track"><div class="gate-box"><b>Tech submits final step</b>Installation fields and evidence</div><div class="gate-arrow">→</div><div class="gate-box manager"><b>Anisha reviews</b>Approve or request changes</div><div class="gate-arrow">→</div><div class="gate-box"><b>Approved: workflow complete</b>Changes: return Step 4 to Tech</div></div>
+            <div class="gate-return"><b>Approval loop:</b> final approval closes the workflow; a returned final step stays open for correction and resubmission.</div>
+          </article>
+        </div>
+        <div class="completion">All required steps approved → Site workflow complete</div>
+        <aside class="footnote"><strong>Approval status from the supplied WhatsApp text:</strong> no explicit approval or rejection is recorded for feasibility or any Excel stage. Messages show requests and media sent; they do not establish a successful Lynq form submission or manager approval.</aside>
+      </div></div>
+    </section>
+    <footer>Concept diagram for discussion. Existing feasibility and installation records are intended to remain accessible.</footer>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    if (window.mermaid) {
+      mermaid.initialize({
+        startOnLoad: true,
+        theme: "base",
+        securityLevel: "loose",
+        flowchart: { curve: "basis", htmlLabels: true }
+      });
+    }
+  </script>
+</body>
+</html>

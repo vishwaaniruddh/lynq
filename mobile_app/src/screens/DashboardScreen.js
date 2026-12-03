@@ -3,13 +3,15 @@ import {
   View,
   Text,
   StyleSheet,
-  SafeAreaView,
   ScrollView,
   RefreshControl,
   TouchableOpacity,
   ActivityIndicator,
   Alert,
+  Platform,
+  StatusBar,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
 import { engineerApi } from '../api/engineerApi';
@@ -20,6 +22,8 @@ import { COLORS, FONTS, SPACING, RADIUS, SHADOWS } from '../constants/theme';
 import { DEFAULT_ENVIRONMENTS } from '../constants/config';
 
 export const DashboardScreen = ({ navigation }) => {
+  const insets = useSafeAreaInsets();
+  const topInset = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight || 28) : 0);
   const { user, updateServerUrl } = useAuth();
   const [counts, setCounts] = useState({
     total: 0,
@@ -158,7 +162,7 @@ export const DashboardScreen = ({ navigation }) => {
     .toUpperCase();
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <View style={[styles.safeArea, { paddingTop: topInset }]}>
       {/* ShadCN Top Header Bar */}
       <View style={styles.topBar}>
         <View style={styles.userInfoCol}>
@@ -355,21 +359,22 @@ export const DashboardScreen = ({ navigation }) => {
           </>
         )}
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: '#ffffff',
   },
   topBar: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: SPACING.md,
-    paddingVertical: SPACING.md,
+    paddingTop: SPACING.xs,
+    paddingBottom: SPACING.md,
     backgroundColor: '#ffffff',
     borderBottomWidth: 1,
     borderBottomColor: COLORS.border,
